@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Supercharger Travel Path</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <main class="shell">
+      <aside class="control-panel" aria-label="Route controls">
+        <div class="brand-row">
+          <div>
+            <p class="eyebrow">North America loop planner</p>
+            <h1>Supercharger Travel Path</h1>
+          </div>
+          <span id="statusPill" class="status-pill">Ready</span>
+        </div>
+
+        <form id="routeForm" class="route-form">
+          <label>
+            Coverage percent
+            <input id="minPercent" name="minPercent" type="number" min="1" max="100" step="0.1" value="98" />
+          </label>
+
+          <label>
+            Max miles between stops
+            <input id="maxLegMiles" name="maxLegMiles" type="number" min="1" step="1" value="160" />
+          </label>
+
+          <label>
+            Start and end location
+            <input id="startLocation" name="startLocation" type="text" value="Albuquerque, NM" autocomplete="off" />
+          </label>
+
+          <label>
+            Search area
+            <select id="area" name="area"></select>
+          </label>
+
+          <button id="calculateButton" type="submit">Calculate route</button>
+        </form>
+
+        <section class="summary-block" aria-label="Route summary">
+          <dl class="summary-grid">
+            <div>
+              <dt>Visited</dt>
+              <dd id="visitedValue">-</dd>
+            </div>
+            <div>
+              <dt>Coverage</dt>
+              <dd id="coverageValue">-</dd>
+            </div>
+            <div>
+              <dt>Distance</dt>
+              <dd id="distanceValue">-</dd>
+            </div>
+            <div>
+              <dt>Longest leg</dt>
+              <dd id="longestLegValue">-</dd>
+            </div>
+          </dl>
+          <div id="warningList" class="warning-list" aria-live="polite"></div>
+        </section>
+      </aside>
+
+      <section class="map-stage" aria-label="Supercharger route map">
+        <div id="map"></div>
+      </section>
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>

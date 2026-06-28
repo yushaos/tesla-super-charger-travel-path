@@ -76,6 +76,7 @@ function drawRoute(result) {
 
   const start = result.start;
   const travelPath = result.travelPath && result.travelPath.length ? result.travelPath : result.route;
+  const markerStops = result.stops && result.stops.length ? result.stops : result.route;
   const linePoints = travelPath.map((point) => [point.latitude, point.longitude]);
 
   activeLine = L.polyline(linePoints, {
@@ -97,7 +98,7 @@ function drawRoute(result) {
     .bindPopup(`<p class="popup-title">Start and end</p><p class="popup-meta">${start.label}</p>`)
     .addTo(routeLayer);
 
-  result.route.forEach((station) => {
+  markerStops.forEach((station) => {
     L.marker([station.latitude, station.longitude], {
       icon: L.divIcon({
         className: "",

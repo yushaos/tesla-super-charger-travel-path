@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import os
+import threading
+import webbrowser
 from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request
@@ -11,6 +14,11 @@ BASE_DIR = Path(__file__).resolve().parent
 DATA_PATH = BASE_DIR / "superchargers.json"
 
 app = Flask(__name__)
+
+
+def _open_browser_after_start(host: str, port: int) -> None:
+    url = f"http://{host}:{port}"
+    threading.Timer(1.0, lambda: webbrowser.open_new(url)).start()
 
 
 def _float_from_payload(payload: dict, key: str, default: float) -> float:
@@ -49,4 +57,8 @@ def route():
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    host = "127.0.0.1"
+    port = 5000
+    if os.environ.get("WERKZEUG_RUN_MAIN") == "true":
+        _open_browser_after_start(host, port)
+    app.run(host=host, port=port, debug=True)

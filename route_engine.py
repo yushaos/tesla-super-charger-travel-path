@@ -839,6 +839,7 @@ def calculate_route(
     node_path = city_preferred_graph_path(adjacency, goal_nodes, candidates, start, {0, *station_nodes})
 
     route_payload_by_id: dict[str, dict[str, Any]] = {}
+    route_stops: list[dict[str, Any]] = []
     travel_path: list[dict[str, Any]] = [
         {"type": "start", "latitude": start["latitude"], "longitude": start["longitude"], "label": start["label"]}
     ]
@@ -846,22 +847,6 @@ def calculate_route(
     longest_leg = 0.0
     legs_over_limit = 0
     visit_order = 0
-
-    def node_payload(node: int) -> dict[str, Any]:
-        if node == 0:
-            return {"type": "start", "latitude": start["latitude"], "longitude": start["longitude"], "label": start["label"]}
-
-        station = candidates[node - 1]
-        if station["id"] in route_payload_by_id:
-            leg_distance = haversine_miles(
-                travel_path[-1]["latitude"],
-                travel_path[-1]["longitude"],
-                station["latitude"],
-                station["longitude"],
-            )
-            return {"type": "passThrough", **_pass_through_payload(station, leg_distance)}
-
-        return route_payload_by_id[station["id"]]
 
     for path_index, node in enumerate(node_path[1:], start=1):
         previous_node = node_path[path_index - 1]
@@ -891,10 +876,15 @@ def calculate_route(
             continue
 
         station = candidates[node - 1]
-        if station["id"] not in route_payload_by_id:
+        is_repeat_visit = station["id"] in route_payload_by_id
+        if not is_repeat_visit:
             visit_order += 1
             route_payload_by_id[station["id"]] = _station_payload(station, visit_order, leg_distance)
-        travel_path.append(node_payload(node))
+        stop_payload = _station_payload(station, len(route_stops) + 1, leg_distance)
+        if is_repeat_visit:
+            stop_payload["repeatVisit"] = True
+        route_stops.append(stop_payload)
+        travel_path.append({"type": "station", **stop_payload})
 
     route_payload = sorted(route_payload_by_id.values(), key=lambda station: station["order"])
     skipped = [
@@ -950,6 +940,7 @@ def calculate_route(
             "calculationMs": round(elapsed_ms),
         },
         "route": route_payload,
+        "stops": route_stops,
         "travelPath": travel_path,
         "skipped": [_skipped_payload(station) for station in skipped],
         "warnings": warnings,
